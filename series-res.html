@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Series Resistance Calculator</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:30px;
+}
+
+.container{
+    max-width:850px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+h1{
+    text-align:center;
+    color:#0056b3;
+    margin-bottom:20px;
+}
+
+.formula{
+    background:#eef5ff;
+    padding:15px;
+    border-left:4px solid #0078d7;
+    margin-bottom:20px;
+}
+
+.diagram{
+    text-align:center;
+    margin:25px 0;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+.btn-group{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.generate-btn{
+    background:#0056b3;
+}
+
+.calc-btn{
+    background:#0078d7;
+}
+
+.reset-btn{
+    background:#888;
+}
+
+.result{
+    margin-top:20px;
+    background:#f0fff4;
+    padding:15px;
+    border-left:4px solid green;
+    border-radius:6px;
+}
+
+#resistorInputs{
+    margin-top:15px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Series Resistance Calculator</h1>
+
+<div class="formula">
+
+<strong>Formula:</strong>
+
+<br><br>
+
+Rtotal = R1 + R2 + R3 + ... + Rn
+
+</div>
+
+<div class="diagram">
+
+<svg width="700" height="150">
+
+    <line x1="20" y1="75"
+          x2="80" y2="75"
+          stroke="black"
+          stroke-width="2"/>
+
+    <polyline
+        points="80,75 90,60 100,90 110,60 120,90 130,60 140,90 150,75"
+        fill="none"
+        stroke="black"
+        stroke-width="2"/>
+
+    <text x="115" y="45" text-anchor="middle">
+        R1
+    </text>
+
+    <line x1="150" y1="75"
+          x2="220" y2="75"
+          stroke="black"
+          stroke-width="2"/>
+
+    <polyline
+        points="220,75 230,60 240,90 250,60 260,90 270,60 280,90 290,75"
+        fill="none"
+        stroke="black"
+        stroke-width="2"/>
+
+    <text x="255" y="45" text-anchor="middle">
+        R2
+    </text>
+
+    <line x1="290" y1="75"
+          x2="360" y2="75"
+          stroke="black"
+          stroke-width="2"/>
+
+    <polyline
+        points="360,75 370,60 380,90 390,60 400,90 410,60 420,90 430,75"
+        fill="none"
+        stroke="black"
+        stroke-width="2"/>
+
+    <text x="395" y="45" text-anchor="middle">
+        R3
+    </text>
+
+    <line x1="430" y1="75"
+          x2="500" y2="75"
+          stroke="black"
+          stroke-width="2"/>
+
+    <polyline
+        points="500,75 510,60 520,90 530,60 540,90 550,60 560,90 570,75"
+        fill="none"
+        stroke="black"
+        stroke-width="2"/>
+
+    <text x="535" y="45" text-anchor="middle">
+        R4
+    </text>
+
+    <line x1="570" y1="75"
+          x2="650" y2="75"
+          stroke="black"
+          stroke-width="2"/>
+
+</svg>
+
+</div>
+
+<label>Number of Resistors</label>
+
+<input
+type="number"
+id="count"
+min="1"
+value="4">
+
+<div class="btn-group">
+
+<button
+class="generate-btn"
+onclick="generateInputs()">
+
+Generate Inputs
+
+</button>
+
+</div>
+
+<div id="resistorInputs"></div>
+
+<div class="btn-group">
+
+<button
+class="calc-btn"
+onclick="calculateSeries()">
+
+Calculate
+
+</button>
+
+<button
+class="reset-btn"
+onclick="resetFields()">
+
+Reset
+
+</button>
+
+</div>
+
+<div class="result">
+
+<h2 id="result">
+
+Total Series Resistance:
+
+</h2>
+
+</div>
+
+</div>
+
+<script>
+
+function generateInputs(){
+
+    let count =
+    parseInt(
+        document.getElementById("count").value
+    );
+
+    let html = "";
+
+    for(let i = 1; i <= count; i++){
+
+        html += `
+        <label>R${i} (Ω)</label>
+        <input type="number"
+               id="r${i}"
+               placeholder="Enter resistance">
+        `;
+    }
+
+    document.getElementById("resistorInputs")
+            .innerHTML = html;
+}
+
+function calculateSeries(){
+
+    let count =
+    parseInt(
+        document.getElementById("count").value
+    );
+
+    let total = 0;
+
+    for(let i = 1; i <= count; i++){
+
+        total += parseFloat(
+            document.getElementById(`r${i}`).value
+        ) || 0;
+    }
+
+    document.getElementById("result")
+            .innerHTML =
+
+        "Total Series Resistance = " +
+
+        total.toFixed(2) +
+
+        " Ω";
+}
+
+function resetFields(){
+
+    document.getElementById("count").value = 4;
+
+    generateInputs();
+
+    document.getElementById("result")
+            .innerHTML =
+            "Total Series Resistance:";
+}
+
+generateInputs();
+
+</script>
+
+</body>
+</html>

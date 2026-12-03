@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ohm's Law Calculator</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    padding:30px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+h1{
+    text-align:center;
+    color:#0056b3;
+}
+
+.formula{
+    background:#eef5ff;
+    padding:12px;
+    margin:20px 0;
+    border-left:4px solid #0078d7;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input,
+select{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+.input-row{
+    display:flex;
+    gap:10px;
+}
+
+.input-row input{
+    flex:2;
+}
+
+.input-row select{
+    flex:1;
+}
+
+.button-group{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    color:white;
+    font-size:16px;
+}
+
+.calculate-btn{
+    background:#0078d7;
+}
+
+.reset-btn{
+    background:#888;
+}
+
+.result{
+    margin-top:20px;
+    padding:15px;
+    background:#f0fff4;
+    border-left:4px solid green;
+}
+
+.disabled{
+    background:#eeeeee;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Ohm's Law Calculator</h1>
+
+<div class="formula">
+
+<b>Ohm's Law Formula</b>
+
+<br><br>
+
+V = I × R
+
+<br>
+
+I = V / R
+
+<br>
+
+R = V / I
+
+</div>
+
+<label>What do you want to calculate?</label>
+
+<select id="mode" onchange="updateFields()">
+
+<option value="current">
+Current (I)
+</option>
+
+<option value="voltage">
+Voltage (V)
+</option>
+
+<option value="resistance">
+Resistance (R)
+</option>
+
+</select>
+
+<label>Voltage (V)</label>
+
+<input
+type="number"
+id="voltage">
+
+<label>Current (A)</label>
+
+<input
+type="number"
+id="current">
+
+<label>Resistance</label>
+
+<div class="input-row">
+
+<input
+type="number"
+id="resistance">
+
+<select id="unit">
+
+<option value="1">Ω</option>
+
+<option value="1000">kΩ</option>
+
+<option value="1000000">MΩ</option>
+
+</select>
+
+</div>
+
+<div class="button-group">
+
+<button
+class="calculate-btn"
+onclick="calculate()">
+
+Calculate
+
+</button>
+
+<button
+class="reset-btn"
+onclick="resetFields()">
+
+Reset
+
+</button>
+
+</div>
+
+<div class="result">
+
+<h2 id="result">
+
+Result:
+
+</h2>
+
+</div>
+
+</div>
+
+<script>
+
+function updateFields(){
+
+    let mode =
+    document.getElementById("mode").value;
+
+    let voltage =
+    document.getElementById("voltage");
+
+    let current =
+    document.getElementById("current");
+
+    let resistance =
+    document.getElementById("resistance");
+
+    voltage.disabled = false;
+    current.disabled = false;
+    resistance.disabled = false;
+
+    voltage.classList.remove("disabled");
+    current.classList.remove("disabled");
+    resistance.classList.remove("disabled");
+
+    if(mode === "voltage"){
+
+        voltage.disabled = true;
+        voltage.value = "";
+        voltage.classList.add("disabled");
+    }
+
+    else if(mode === "current"){
+
+        current.disabled = true;
+        current.value = "";
+        current.classList.add("disabled");
+    }
+
+    else if(mode === "resistance"){
+
+        resistance.disabled = true;
+        resistance.value = "";
+        resistance.classList.add("disabled");
+    }
+}
+
+function calculate(){
+
+    let mode =
+    document.getElementById("mode").value;
+
+    let voltage =
+    parseFloat(
+    document.getElementById("voltage").value
+    );
+
+    let current =
+    parseFloat(
+    document.getElementById("current").value
+    );
+
+    let resistance =
+    parseFloat(
+    document.getElementById("resistance").value
+    );
+
+    let unit =
+    parseFloat(
+    document.getElementById("unit").value
+    );
+
+    if(!isNaN(resistance)){
+
+        resistance =
+        resistance * unit;
+    }
+
+    if(mode === "current"){
+
+        if(isNaN(voltage) || isNaN(resistance)){
+
+            alert(
+            "Enter Voltage and Resistance"
+            );
+
+            return;
+        }
+
+        let result =
+        voltage / resistance;
+
+        document.getElementById("result")
+        .innerHTML =
+
+        "Current = " +
+
+        result.toFixed(6) +
+
+        " A";
+    }
+
+    else if(mode === "voltage"){
+
+        if(isNaN(current) || isNaN(resistance)){
+
+            alert(
+            "Enter Current and Resistance"
+            );
+
+            return;
+        }
+
+        let result =
+        current * resistance;
+
+        document.getElementById("result")
+        .innerHTML =
+
+        "Voltage = " +
+
+        result.toFixed(3) +
+
+        " V";
+    }
+
+    else if(mode === "resistance"){
+
+        if(isNaN(voltage) || isNaN(current)){
+
+            alert(
+            "Enter Voltage and Current"
+            );
+
+            return;
+        }
+
+        let result =
+        voltage / current;
+
+        document.getElementById("result")
+        .innerHTML =
+
+        "Resistance = " +
+
+        result.toFixed(3) +
+
+        " Ω";
+    }
+
+}
+
+function resetFields(){
+
+    document.getElementById("voltage").value = "";
+
+    document.getElementById("current").value = "";
+
+    document.getElementById("resistance").value = "";
+
+    document.getElementById("unit").value = "1";
+
+    document.getElementById("mode").value = "current";
+
+    document.getElementById("result").innerHTML =
+    "Result:";
+
+    updateFields();
+}
+
+updateFields();
+
+</script>
+
+</body>
+</html>

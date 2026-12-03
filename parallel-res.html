@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Parallel Resistance Calculator</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:30px;
+}
+
+.container{
+    max-width:850px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+h1{
+    text-align:center;
+    color:#0056b3;
+    margin-bottom:20px;
+}
+
+.formula{
+    background:#eef5ff;
+    padding:15px;
+    border-left:4px solid #0078d7;
+    margin-bottom:20px;
+}
+
+.diagram{
+    text-align:center;
+    margin:25px 0;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+.btn-group{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.generate-btn{
+    background:#0056b3;
+}
+
+.calc-btn{
+    background:#0078d7;
+}
+
+.reset-btn{
+    background:#888;
+}
+
+.result{
+    margin-top:20px;
+    background:#f0fff4;
+    padding:15px;
+    border-left:4px solid green;
+    border-radius:6px;
+}
+
+#resistorInputs{
+    margin-top:15px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Parallel Resistance Calculator</h1>
+
+<div class="formula">
+
+<strong>Formula:</strong>
+
+<br><br>
+
+1 / Rtotal = 1/R1 + 1/R2 + 1/R3 + ... + 1/Rn
+
+</div>
+
+<div class="diagram">
+
+<svg width="700" height="220">
+
+    <!-- Left Vertical -->
+    <line x1="100" y1="30"
+          x2="100" y2="190"
+          stroke="black"
+          stroke-width="2"/>
+
+    <!-- Right Vertical -->
+    <line x1="600" y1="30"
+          x2="600" y2="190"
+          stroke="black"
+          stroke-width="2"/>
+
+    <!-- Branch R1 -->
+    <line x1="100" y1="50"
+          x2="220" y2="50"
+          stroke="black"
+          stroke-width="2"/>
+
+    <polyline points="
+    220,50 230,35 240,65 250,35 260,65
+    270,35 280,65 290,50"
+    fill="none"
+    stroke="black"
+    stroke-width="2"/>
+
+    <line x1="290" y1="50"
+          x2="600" y2="50"
+          stroke="black"
+          stroke-width="2"/>
+
+    <text x="255" y="25">R1</text>
+
+    <!-- Branch R2 -->
+
+    <line x1="100" y1="100"
+          x2="220" y2="100"
+          stroke="black"
+          stroke-width="2"/>
+
+    <polyline points="
+    220,100 230,85 240,115 250,85 260,115
+    270,85 280,115 290,100"
+    fill="none"
+    stroke="black"
+    stroke-width="2"/>
+
+    <line x1="290" y1="100"
+          x2="600" y2="100"
+          stroke="black"
+          stroke-width="2"/>
+
+    <text x="255" y="80">R2</text>
+
+    <!-- Branch R3 -->
+
+    <line x1="100" y1="150"
+          x2="220" y2="150"
+          stroke="black"
+          stroke-width="2"/>
+
+    <polyline points="
+    220,150 230,135 240,165 250,135 260,165
+    270,135 280,165 290,150"
+    fill="none"
+    stroke="black"
+    stroke-width="2"/>
+
+    <line x1="290" y1="150"
+          x2="600" y2="150"
+          stroke="black"
+          stroke-width="2"/>
+
+    <text x="255" y="130">R3</text>
+
+</svg>
+
+</div>
+
+<label>Number of Resistors</label>
+
+<input
+type="number"
+id="count"
+min="2"
+value="3">
+
+<div class="btn-group">
+
+<button
+class="generate-btn"
+onclick="generateInputs()">
+Generate Inputs
+</button>
+
+</div>
+
+<div id="resistorInputs"></div>
+
+<div class="btn-group">
+
+<button
+class="calc-btn"
+onclick="calculateParallel()">
+Calculate
+</button>
+
+<button
+class="reset-btn"
+onclick="resetFields()">
+Reset
+</button>
+
+</div>
+
+<div class="result">
+
+<h2 id="result">
+
+Total Parallel Resistance:
+
+</h2>
+
+</div>
+
+</div>
+
+<script>
+
+function generateInputs(){
+
+    let count =
+    parseInt(
+        document.getElementById("count").value
+    );
+
+    let html = "";
+
+    for(let i=1;i<=count;i++){
+
+        html += `
+        <label>R${i} (Ω)</label>
+        <input type="number"
+               id="r${i}"
+               placeholder="Enter resistance">
+        `;
+    }
+
+    document.getElementById("resistorInputs")
+            .innerHTML = html;
+}
+
+function calculateParallel(){
+
+    let count =
+    parseInt(
+        document.getElementById("count").value
+    );
+
+    let reciprocalSum = 0;
+
+    for(let i=1;i<=count;i++){
+
+        let r =
+        parseFloat(
+            document.getElementById(`r${i}`).value
+        );
+
+        if(isNaN(r) || r<=0){
+
+            alert(
+            "Enter valid resistor values"
+            );
+
+            return;
+        }
+
+        reciprocalSum += (1/r);
+    }
+
+    let totalResistance =
+    1 / reciprocalSum;
+
+    document.getElementById("result")
+            .innerHTML =
+
+            "Total Parallel Resistance = " +
+
+            totalResistance.toFixed(2) +
+
+            " Ω";
+}
+
+function resetFields(){
+
+    document.getElementById("count").value = 3;
+
+    generateInputs();
+
+    document.getElementById("result")
+            .innerHTML =
+            "Total Parallel Resistance:";
+}
+
+generateInputs();
+
+</script>
+
+</body>
+</html>

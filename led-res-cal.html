@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LED Resistor Calculator</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:30px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+}
+
+h1{
+    text-align:center;
+    color:#0056b3;
+    margin-bottom:20px;
+}
+
+.formula{
+    background:#eef5ff;
+    padding:15px;
+    border-left:4px solid #0078d7;
+    margin-bottom:20px;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+.btn-group{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.calc-btn{
+    background:#0078d7;
+}
+
+.reset-btn{
+    background:#888;
+}
+
+.result{
+    margin-top:20px;
+    background:#f0fff4;
+    padding:15px;
+    border-left:4px solid green;
+    border-radius:6px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>LED Resistor Calculator</h1>
+
+<div class="formula">
+
+<strong>Formula</strong><br>
+
+R = (Vs - Vf) / I
+
+<br><br>
+
+Where:
+
+<ul style="margin-left:20px;margin-top:10px;">
+<li>Vs = Supply Voltage</li>
+<li>Vf = LED Forward Voltage</li>
+<li>I = LED Current</li>
+</ul>
+
+</div>
+
+<label>Supply Voltage (V)</label>
+<input type="number" id="supplyVoltage" placeholder="Example: 12">
+
+<label>LED Forward Voltage (V)</label>
+<input type="number" id="forwardVoltage" placeholder="Example: 2">
+
+<label>LED Current (mA)</label>
+<input type="number" id="ledCurrent" placeholder="Example: 20">
+
+<div class="btn-group">
+
+<button class="calc-btn" onclick="calculateLED()">
+Calculate
+</button>
+
+<button class="reset-btn" onclick="resetFields()">
+Reset
+</button>
+
+</div>
+
+<div class="result">
+
+<h2 id="resistorResult">
+Required Resistor:
+</h2>
+
+<p id="powerResult"></p>
+
+<p id="recommendedResult"></p>
+
+</div>
+
+</div>
+
+<script>
+
+function calculateLED(){
+
+    let Vs =
+    parseFloat(
+        document.getElementById("supplyVoltage").value
+    );
+
+    let Vf =
+    parseFloat(
+        document.getElementById("forwardVoltage").value
+    );
+
+    let currentmA =
+    parseFloat(
+        document.getElementById("ledCurrent").value
+    );
+
+    if(isNaN(Vs) || isNaN(Vf) || isNaN(currentmA)){
+
+        alert("Please enter all values");
+
+        return;
+    }
+
+    let currentA = currentmA / 1000;
+
+    let resistance =
+    (Vs - Vf) / currentA;
+
+    let power =
+    currentA * currentA * resistance;
+
+    let recommended =
+    Math.ceil(resistance / 10) * 10;
+
+    document.getElementById("resistorResult")
+    .innerHTML =
+    "Required Resistor: " +
+    resistance.toFixed(0) +
+    " Ω";
+
+    document.getElementById("powerResult")
+    .innerHTML =
+    "Resistor Power Dissipation: " +
+    power.toFixed(2) +
+    " W";
+
+    document.getElementById("recommendedResult")
+    .innerHTML =
+    "Recommended Standard Resistor: " +
+    recommended +
+    " Ω";
+}
+
+function resetFields(){
+
+    document.getElementById("supplyVoltage").value = "";
+
+    document.getElementById("forwardVoltage").value = "";
+
+    document.getElementById("ledCurrent").value = "";
+
+    document.getElementById("resistorResult").innerHTML =
+    "Required Resistor:";
+
+    document.getElementById("powerResult").innerHTML = "";
+
+    document.getElementById("recommendedResult").innerHTML = "";
+}
+
+</script>
+
+</body>
+</html>
